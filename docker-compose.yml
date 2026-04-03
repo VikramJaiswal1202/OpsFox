@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  backend-api:
+    build: ./backend-api
+    ports:
+      - "8000:8000"
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - REDIS_HOST=orders-db
+    depends_on:
+      - orders-db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      - BACKEND_URL=http://backend-api:8000
+    depends_on:
+      - backend-api
+
+  orders-db:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    depends_on:
+      - backend-api
+      - frontend
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - prometheus

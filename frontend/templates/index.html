@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRE Chaos Lab - Frontend</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; background: #f4f4f9; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .healthy { color: #2e7d32; }
+        .unreachable { color: #c62828; }
+        pre { background: #eee; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SRE Chaos Lab Status</h1>
+        <p>Backend Status: <strong class="{{ status }}">{{ status | upper }}</strong></p>
+        
+        <h3>Backend Response:</h3>
+        <pre>{{ data | tojson(indent=2) }}</pre>
+    </div>
+</body>
+</html>
