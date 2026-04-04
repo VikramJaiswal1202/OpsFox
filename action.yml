@@ -1,0 +1,60 @@
+name: "AutoSRE Agent"
+description: "AI-powered DevOps agent for automated incident detection and recovery."
+author: "AutoSRE"
+
+inputs:
+  prometheus_url:
+    description: "URL for Prometheus server."
+    required: true
+  grafana_url:
+    description: "URL for Grafana server."
+    required: false
+  grafana_user:
+    description: "Grafana username."
+    required: false
+  grafana_password:
+    description: "Grafana password."
+    required: false
+  github_token:
+    description: "GitHub Token for repository manipulation."
+    required: true
+  services_config:
+    description: "Comma separated list of services to monitor if no .autosre.yml exists (e.g. 'payment-service,frontend')"
+    required: false
+    default: "payment-service"
+
+# We output the highest risk score and selected remediation action to be chained by other steps
+outputs:
+  executed_action:
+    description: "The name of the automated action that was taken"
+  system_status:
+    description: "Whether the system is Stable or Degraded"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install Dependencies
+      shell: bash
+      # Install dependencies from the action's directory (github action checkout context)
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests typing-extensions
+
+    - name: Run AutoSRE Pipeline
+      shell: bash
+      env:
+        PROMETHEUS_URL: ${{ inputs.prometheus_url }}
+        GRAFANA_URL: ${{ inputs.grafana_url }}
+        GRAFANA_USER: ${{ inputs.grafana_user }}
+        GRAFANA_PASSWORD: ${{ inputs.grafana_password }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        SERVICES_CONFIG: ${{ inputs.services_config }}
+      # We use $GITHUB_ACTION_PATH to refer to the directory where this action.yml lives
+      run: |
+        export PYTHONPATH=$GITHUB_ACTION_PATH:$PYTHONPATH
+        python $GITHUB_ACTION_PATH/autosre/main.py
