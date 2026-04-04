@@ -1,0 +1,16 @@
+{
+  "services": {
+    "frontend": {
+      "depends_on": ["backend-api"],
+      "criticality": "medium"
+    },
+    "backend-api": {
+      "depends_on": ["orders-db"],
+      "criticality": "high"
+    },
+    "docker-compose.yml": {
+      "depends_on": ["all"],
+      "criticality": "critical"
+    }
+  }
+}
